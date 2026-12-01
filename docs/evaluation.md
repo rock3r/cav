@@ -433,7 +433,7 @@ The harness needs `pi` with a model, `uv` and Pioneer 0.4.2 or newer for
 
 ```bash
 go build -o bin/cav ./cmd/cav      # batch.py freezes this binary and the skill per iteration
-(cd tools/evals/mcp && npm ci)
+(cd tools/evals/mcp && pnpm install --frozen-lockfile)
 uv run --no-project --with numpy --with scipy --with pillow python tools/evals/make_fixtures.py
 FASTEMBED_CACHE_PATH="$PWD/.plans/evals/runtime/mcp-kb-prefetch" "${CAVALRY_MCP_DIR:-$HOME/src/cavalry-mcp}/.venv/bin/python" -c 'from cavalry_mcp.tools.knowledge import search; assert search("composition frame range", 1)'
 python3 tools/evals/batch.py --iter <name> --arms plugin,baseline,mcp --via pioneer
