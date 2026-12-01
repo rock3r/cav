@@ -237,7 +237,7 @@ def main():
         pi += ["--skill", str(scratch / "skills" / "cavalry")]
     if args.arm == "mcp":
         if not ADAPTER.exists():
-            sys.exit("pi-mcp-adapter is not installed: run `npm ci` in " + str(MCP_TOOLS))
+            sys.exit("pi-mcp-adapter is not installed: run `pnpm install --frozen-lockfile` in " + str(MCP_TOOLS))
         write_mcp_config(work / "mcp.json", pioneer=args.via == "pioneer", cache=snap / 'runtime' / 'mcp-kb')
         # An explicit --mcp-config is not subject to the adapter's project-server trust gate.
         pi += ["-e", str(ADAPTER), "--mcp-config", str(work / "mcp.json")]

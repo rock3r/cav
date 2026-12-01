@@ -4,8 +4,9 @@
 /dist/
 /build/
 
-# Eval harness dependencies (install with npm ci in tools/evals/mcp)
+# Eval harness dependencies (install with pnpm install --frozen-lockfile in tools/evals/mcp)
 tools/evals/mcp/node_modules/
+tools/evals/mcp/pnpm-debug.log*
 __pycache__/
 
 # Impeccable review captures (local)
