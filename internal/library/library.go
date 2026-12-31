@@ -226,8 +226,7 @@ func Check(root string, m *Manifest, p *Project) []Problem {
 		if _, err := os.Stat(path); err != nil {
 			out = append(out, Problem{e.Path, "missing-file", "the manifest lists it, but the file is gone"})
 		}
-		// Generated assets have no licence of their own to check, unless the model's terms
-		// limit them (YuE2).
+		// Generated assets record their model terms in the manifest and are left to the user.
 		if e.Generated != nil && e.CommercialOK {
 			continue
 		}
@@ -266,8 +265,7 @@ func Credits(m *Manifest, all bool) []string {
 	var lines []string
 	seen := map[string]bool{}
 	for _, e := range m.Assets {
-		// A cover credits the song it plays, so it is listed like a licensed asset.
-		if e.Generated != nil && e.Generated.CoverOf == "" && !all {
+		if e.Generated != nil && !all {
 			continue
 		}
 		// A source may suggest a credit for a licence that needs none (Openverse does for

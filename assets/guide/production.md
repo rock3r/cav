@@ -315,7 +315,7 @@ observations from that sample.
 | Lyria | a prompt hint only (3 s too long) | one `[m:ss - m:ss]` line per shot; the drop landed on its cut | described in words | sends MP3 unless asked for WAV; cav asks, and the WAV came as 24-bit 48 kHz |
 | ElevenLabs | not kept (7 s too long with music_v1) | composition plan; section names are the shot ids only | described in words | music needs a paid plan (HTTP 402 on free); an API key can have its own credit cap below the plan's (HTTP 401 "exceeds your API key quota"); moderation refuses a plan or prompt that names a brand, product or artist |
 | ACE-Step | exact: ACE-Step ends its takes 2-6 s early, so for an instrumental cav asks for 8 s more, then cuts the take to length and fades out the last 2 s (tested 2026-10-13) | the prompt gets a timeline, and an instrumental also gets one `[shot - what]` tag per shot in its lyrics; with 8 s shots at 120 BPM, 7 of 8 takes changed near the first cut; a cut at 4 s was ignored because it keeps its own 4-bar phrases | sent as audio, as a style reference; `--keep` does nothing | a user-run server; a song with `--lyrics` is not cut, so listen to its end |
-| YuE2 | no length setting: cav, or its server, cuts the planned score at a phrase (see "YuE2" below) | not used: YuE2 knows only its own section names | a cover of its melody (see "YuE2 covers" below); in words when the server cannot transcribe | a user-run server; the music is non-commercial for a company (see below) |
+| YuE2 | no length setting: cav, or its server, cuts the planned score at a phrase (see "YuE2" below) | not used: YuE2 knows only its own section names | a cover of its melody (see "YuE2 covers" below); in words when the server cannot transcribe | a user-run server; check YuE2's terms (see below) |
 
 On one 74 s reference, each `--keep` value produced one take. At 0.2, the take changed
 tempo and structure. At 0.4, it kept the tempo and major sections within a fraction of
@@ -404,13 +404,9 @@ synthesis steps. An uncut 90 s take took about 10 minutes. Earlier runs
 of YuE2's own command line used the same flags. They made 35.7 s of audio in 198 s on the M1
 (peak memory 15.5 GB) and 59.2 s in 47.3 s on the 3080 Ti.
 
-The weights use CC BY-NC 4.0 with extra permission for individuals. Personal users,
-creators and musicians can use and sell their outputs. Companies need a licence from
-the YuE2 authors for commercial use of the weights. cav cannot determine the user's
-status, so it records each take as non-commercial. A project set to
-`cav credits licence nc-ok` accepts it. Otherwise `cav music gen` warns, and
-`cav credits check` lists the take under those terms. An individual creator can set
-the project to `nc-ok` or accept the warning, subject to YuE2's terms.
+Check YuE2's terms in [`MODEL_LICENSE`](https://github.com/multimodal-art-projection/YuE/blob/main/MODEL_LICENSE).
+cav records that link in `.cav/manifest.json` without flagging takes and leaves
+compliance to the user.
 
 #### YuE2-Turbo
 
@@ -518,13 +514,12 @@ reference, Ode to Joy, made with `cav music render`. SheetSage2 transcribed it i
 The 37.8 s cover took 177 s to generate. A second transcription found the same 62-note
 melody. This is one take. SheetSage2 can miss quiet or busy passages in other tracks.
 
-A cover uses another songwriter's melody. cav records the reference track with the take
-(`generated.coverOf` in `.cav/manifest.json`) and adds it to the take's licence note.
-`cav credits` lists a credit line: `Cover of “theme” (melody from theme.mp3)`. Put
-the song's real title and writers in that line. Using the cover requires the
-songwriter's permission or a cover licence, subject to YuE2's terms. SheetSage2's
-weights are CC BY-NC 4.0 as well, with no permission like YuE2's for selling what it
-makes.
+cav records the reference track in `.cav/manifest.json` (`generated.coverOf`) along with
+links to YuE2's [`MODEL_LICENSE`](https://github.com/multimodal-art-projection/YuE/blob/main/MODEL_LICENSE),
+SheetSage2's [`LICENSE`](https://huggingface.co/m-a-p/SheetSage2/blob/main/LICENSE), and
+MERT-v2-FullSong's [`LICENSE`](https://huggingface.co/m-a-p/MERT-v2-FullSong/blob/main/LICENSE).
+`cav credits --all` lists the cover source. Checking those model terms and any rights
+for the reference track is up to the user.
 
 ### Write the music
 

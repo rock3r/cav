@@ -53,7 +53,7 @@ func TestCheckFollowsTheProjectLicence(t *testing.T) {
 	}
 }
 
-func TestYuE2TakesFollowTheProjectLicence(t *testing.T) {
+func TestYuE2TakesRecordTermsWithoutBlocking(t *testing.T) {
 	root := t.TempDir()
 	for _, f := range []string{"music/y.wav", "music/e.mp3"} {
 		os.MkdirAll(filepath.Join(root, filepath.Dir(f)), 0o755)
@@ -66,46 +66,43 @@ func TestYuE2TakesFollowTheProjectLicence(t *testing.T) {
 	GeneratedTerms("elevenlabs").Apply(&other)
 	m.Put(root, yue)
 	m.Put(root, other)
-	if yue.CommercialOK || yue.Licence != "YuE2-model-licence" || yue.AttributionRequired || other.Licence != "generated" || !other.CommercialOK {
+	if !yue.CommercialOK || yue.Licence != "YuE2-model-licence" || yue.LicenceURL != YuE2Terms.URL || yue.AttributionRequired ||
+		!strings.Contains(yue.LicenceNote, "MODEL_LICENSE") || other.Licence != "generated" || !other.CommercialOK {
 		t.Fatalf("terms: %+v / %+v", yue, other)
 	}
-	for _, c := range []struct {
-		licence string
-		want    int
-	}{{"commercial", 1}, {"", 1}, {"nc-ok", 0}} {
-		probs := Check(root, m, &Project{Licence: c.licence})
-		if len(probs) != c.want {
-			t.Fatalf("%q: %+v", c.licence, probs)
-		}
-		if c.want == 1 && (probs[0].Path != "music/y.wav" || probs[0].Kind != "nc-in-commercial" || !strings.Contains(probs[0].Detail, "individual creator")) {
-			t.Fatalf("%q: %+v", c.licence, probs[0])
+	for _, licence := range []string{"commercial", "", "nc-ok"} {
+		probs := Check(root, m, &Project{Licence: licence})
+		if len(probs) != 0 {
+			t.Fatalf("%q: %+v", licence, probs)
 		}
 	}
 }
 
-func TestCoverRecordsTheSongAndIsCredited(t *testing.T) {
+func TestCoverRecordsTermsAndSourceWithoutBlocking(t *testing.T) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "music"), 0o755)
 	os.WriteFile(filepath.Join(root, "music/c.wav"), []byte("x"), 0o644)
 	m := &Manifest{}
 	e := Entry{Path: filepath.Join(root, "music/c.wav"), Generated: &Generated{Provider: "yue2", Model: "YuE2-3B", CoverOf: "refs/theme.mp3"}}
 	CoverTerms("yue2", "refs/theme.mp3").Apply(&e)
-	e.Attribution = DefaultAttribution(e)
 	m.Put(root, e)
-	if e.CommercialOK || !e.AttributionRequired || e.Licence != "YuE2-model-licence" ||
-		!strings.Contains(e.LicenceNote, "individual creator") || !strings.Contains(e.LicenceNote, "a cover of refs/theme.mp3") ||
-		!strings.Contains(e.LicenceNote, "SheetSage2, whose weights are CC BY-NC 4.0") {
+	if !e.CommercialOK || e.AttributionRequired || e.Licence != "YuE2-model-licence" || e.LicenceURL != YuE2Terms.URL ||
+		!strings.Contains(e.LicenceNote, YuE2Terms.URL) ||
+		!strings.Contains(e.LicenceNote, "https://huggingface.co/m-a-p/SheetSage2/blob/main/LICENSE") ||
+		!strings.Contains(e.LicenceNote, "https://huggingface.co/m-a-p/MERT-v2-FullSong/blob/main/LICENSE") ||
+		!strings.Contains(e.LicenceNote, "cover of refs/theme.mp3") {
 		t.Fatalf("terms: %+v", e)
 	}
+	if lines := Credits(m, false); len(lines) != 0 {
+		t.Fatalf("a cover should be skipped without --all: %q", lines)
+	}
 	want := "Cover of “theme” (melody from refs/theme.mp3). Generated with yue2 (YuE2-3B)"
-	if lines := Credits(m, false); len(lines) != 1 || lines[0] != want {
-		t.Fatalf("a cover is credited without --all: %q", lines)
+	if lines := Credits(m, true); len(lines) != 1 || lines[0] != want {
+		t.Fatalf("--all should list the cover: %q", lines)
 	}
-	probs := Check(root, m, &Project{Licence: "commercial"})
-	if len(probs) != 1 || probs[0].Kind != "nc-in-commercial" || !strings.Contains(probs[0].Detail, "cover licence") {
-		t.Fatalf("check: %+v", probs)
-	}
-	if probs := Check(root, m, &Project{Licence: "nc-ok"}); len(probs) != 0 {
-		t.Fatalf("nc-ok, with the credit recorded: %+v", probs)
+	for _, licence := range []string{"commercial", ""} {
+		if probs := Check(root, m, &Project{Licence: licence}); len(probs) != 0 {
+			t.Fatalf("%q: %+v", licence, probs)
+		}
 	}
 }

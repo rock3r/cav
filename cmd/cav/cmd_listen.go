@@ -1,7 +1,6 @@
 package main
 
 import (
-	"cmp"
 	"context"
 	"encoding/json"
 	"os/exec"
@@ -549,14 +548,6 @@ func cmdMusic(a *app, args []string) error {
 		}
 	}
 	root := library.Root()
-	licenceNote := ""
-	if t := library.GeneratedTerms(ch.Service); !t.CommercialOK {
-		if p, err := library.LoadProject(root); err == nil && p.Licence != "nc-ok" {
-			licenceNote = t.Note + "; this project's licence is " + cmp.Or(p.Licence, "not set (cav assumes commercial)") +
-				", so cav credits check will flag the takes (cav credits licence nc-ok if the piece is non-commercial)"
-			fmt.Fprintln(os.Stderr, "note: "+licenceNote)
-		}
-	}
 	var made []string
 	var errs []error
 	levels := map[string]string{}  // take -> what cav did to its level
@@ -609,9 +600,6 @@ func cmdMusic(a *app, args []string) error {
 	if len(notes) > 0 {
 		out["notes"] = notes
 	}
-	if licenceNote != "" {
-		out["licence"] = licenceNote
-	}
 	if len(refs) > 0 {
 		out["refs"] = jobs
 	}
@@ -628,7 +616,6 @@ func cmdMusic(a *app, args []string) error {
 				if j.Note != "" {
 					fmt.Fprintf(os.Stderr, "note: %s: %s\n", j.Path, j.Note)
 				}
-				fmt.Fprintf(os.Stderr, "note: a cover plays someone's song: you need the songwriter's permission or a cover licence; cav credits lists it\n")
 			case "described":
 				if j.Note != "" {
 					fmt.Fprintf(os.Stderr, "note: %s, so %s went in as words: %s\n", j.Note, j.Path, j.Description)
@@ -704,7 +691,6 @@ func saveTake(ctx context.Context, root, dir, name string, tr *music.Track, prom
 	if tr.Cover {
 		e.Generated.CoverOf = ref
 		library.CoverTerms(tr.Provider, ref).Apply(&e)
-		e.Attribution = library.DefaultAttribution(e)
 	}
 	err = library.Update(root, func(m *library.Manifest) error {
 		m.Put(root, e)
