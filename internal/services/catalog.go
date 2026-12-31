@@ -372,7 +372,7 @@ var Catalog = map[string]*Def{
 			}
 			return "reachable at " + hostOf(ep.BaseURL), nil
 		}},
-	"yue2": {Title: "YuE2 server you run: cav's wrapper (Mac or NVIDIA GPU) or YuE2-Turbo (Linux, NVIDIA GPU, vLLM); open music model, weights CC BY-NC 4.0 with a creator permission", Kind: KindEndpoint,
+	"yue2": {Title: "YuE2 server you run: cav's wrapper (Mac or NVIDIA GPU) or YuE2-Turbo (Linux, NVIDIA GPU, vLLM); open music model (see YuE2 MODEL_LICENSE)", Kind: KindEndpoint,
 		Jobs: []string{"music"}, EnvVars: []string{"YUE2_API_KEY"},
 		Signup: "git clone https://github.com/multimodal-art-projection/YuE && cd YuE && uv venv && uv pip install -e ., then from the cav repository: uv run --project <YuE> --no-sync tools/yue2-server/yue2_server.py (or YuE2-Turbo: cav guide production)",
 		Check: func(ctx context.Context, c *Config, key string) (string, error) {

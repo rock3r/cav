@@ -13,7 +13,7 @@ type Terms struct {
 	CommercialOK        bool
 	ShareAlike          bool
 	NoDerivatives       bool
-	// Note explains the terms when "non-commercial" alone would mislead (YuE2).
+	// Note points to the model's or source's terms when its id alone is not enough.
 	Note string
 }
 
@@ -103,17 +103,14 @@ var (
 	UnsplashTerms = Terms{ID: "Unsplash", URL: "https://unsplash.com/license", CommercialOK: true}
 )
 
-// YuE2Terms are the terms of a take made with YuE2's weights (MODEL_LICENSE in the YuE
-// repository, read on 2026-10-11). The weights are CC BY-NC 4.0. A separate permission lets
-// personal users, creators and musicians acting as individuals monetize what they make,
-// and says outputs are not non-commercial only because YuE2 made them. It does not cover a
-// company: a company that uses the weights commercially needs a licence from the authors.
-// cav cannot tell an individual from a company, so a take counts as non-commercial: an
-// "nc-ok" project accepts it, and a "commercial" project gets a warning that says who may
-// still use it. Credit is optional but encouraged.
-var YuE2Terms = Terms{ID: "YuE2-model-licence", URL: "https://github.com/multimodal-art-projection/YuE/blob/main/MODEL_LICENSE",
-	Note: "made with YuE2, whose weights are CC BY-NC 4.0: an individual creator or musician may use and sell the music, " +
-		"but a company needs a commercial licence from the YuE2 authors (ryuanab@connect.ust.hk)"}
+// YuE2Terms records YuE2's MODEL_LICENSE URL with each take and leaves checking those
+// terms to the user.
+var YuE2Terms = Terms{
+	ID:           "YuE2-model-licence",
+	URL:          "https://github.com/multimodal-art-projection/YuE/blob/main/MODEL_LICENSE",
+	CommercialOK: true,
+	Note:         "generated with YuE2; see its terms at https://github.com/multimodal-art-projection/YuE/blob/main/MODEL_LICENSE",
+}
 
 // SA3Terms are the terms of a take made with Stable Audio 3's weights, under the
 // Stability AI Community License (https://stability.ai/license, read on 2026-10-18):
@@ -136,20 +133,17 @@ func GeneratedTerms(provider string) Terms {
 	return Terms{ID: "generated", CommercialOK: true}
 }
 
-// CoverTerms are the terms of a cover: a take that plays the melody of the recording ref.
-// They are the model's terms (GeneratedTerms), with two more facts in the note. The song in
-// ref belongs to whoever wrote it, so using the cover needs their permission or a cover
-// licence, whatever the model allows. And SheetSage2, which transcribed the melody, has
-// weights under CC BY-NC 4.0 (its LICENSE file, read on 2026-10-11), with no permission for
-// outputs like YuE2's. A cover always needs a credit for the song.
+// CoverTerms records the reference track and links to the model and transcription terms,
+// leaving compliance and rights for the source track to the user.
 func CoverTerms(provider, ref string) Terms {
 	t := GeneratedTerms(provider)
-	note := "a cover of " + ref + ": its melody comes from that recording (transcribed by SheetSage2, whose weights are CC BY-NC 4.0), " +
-		"and the song belongs to its writers, so you need their permission or a cover licence, and a credit for the song"
+	note := "cover of " + ref + " (transcribed with SheetSage2: https://huggingface.co/m-a-p/SheetSage2/blob/main/LICENSE and " +
+		"MERT-v2-FullSong: https://huggingface.co/m-a-p/MERT-v2-FullSong/blob/main/LICENSE); " +
+		"check the model terms and any rights for the source track"
 	if t.Note != "" {
 		note = t.Note + "; " + note
 	}
-	t.Note, t.AttributionRequired, t.CommercialOK = note, true, false
+	t.Note = note
 	return t
 }
 

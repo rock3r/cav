@@ -133,14 +133,13 @@ CPU it runs in FP32.
 
 ## Licence
 
-This server is part of cav. YuE2's code is Apache 2.0. Its weights are CC BY-NC 4.0, with a
-separate permission: personal users, creators and musicians acting as individuals may
-use and sell what they make. A company needs a commercial licence from the YuE2 authors.
-Read `MODEL_LICENSE` in the YuE2 repository.
+This server is part of cav. YuE2's code is Apache 2.0. Check each model's own terms:
 
-SheetSage2 and MERT-v2-FullSong have weights under CC BY-NC 4.0 too (their `LICENSE`
-files). A cover also plays someone else's song: whoever uses it needs the songwriter's
-permission or a cover licence.
+- YuE2 weights: [`MODEL_LICENSE`](https://github.com/multimodal-art-projection/YuE/blob/main/MODEL_LICENSE)
+- SheetSage2 weights: [`LICENSE`](https://huggingface.co/m-a-p/SheetSage2/blob/main/LICENSE)
+- MERT-v2-FullSong weights: [`LICENSE`](https://huggingface.co/m-a-p/MERT-v2-FullSong/blob/main/LICENSE)
+
+Checking those terms, and any rights for reference tracks used in covers, is up to the user.
 
 ## Tests
 

@@ -247,7 +247,7 @@ an Are.na channel, and a token is only for a private channel.
 | stability | `STABILITY_API_KEY` | Music (Stable Audio, hosted). |
 | sa3 | Apple silicon and uv | Music and sound effects locally with Stable Audio 3. No key. The first run downloads about 1.6 GB. |
 | acestep | a server you run | Music from an ACE-Step 1.5 server. No key. |
-| yue2 | a server you run | A song, including lyrics, from a YuE2 server. Non-commercial. |
+| yue2 | a server you run | A song, including lyrics, from a YuE2 server. Check [YuE2's terms](https://github.com/multimodal-art-projection/YuE/blob/main/MODEL_LICENSE). |
 | mflux | Apple silicon and uv | Still images locally with FLUX.2 klein. No key. The first run downloads about 16 GB. |
 | comfyui | a server you run | Still images from a ComfyUI workflow you choose. |
 | rembg | uv | Cuts the background out of an image locally (BiRefNet). The first run downloads about 1 GB. |
@@ -337,13 +337,14 @@ manifest. A user-run ACE-Step
 length and tempo. It does not follow the shots. YuE2 runs through `tools/yue2-server`
 or YuE2-Turbo on Apple silicon or an NVIDIA GPU. Turbo is fastest on a large NVIDIA
 GPU with vLLM. In one test, a 60-second take took 71 s on an RTX 3080 Ti.
-It took about 8 minutes on an M1 Max. cav records YuE2 takes as non-commercial; individual creators
-have an extra permission under YuE2's terms. See `cav guide production`.
+It took about 8 minutes on an M1 Max. cav records a link to YuE2's terms in the manifest
+and leaves compliance to you. See `cav guide production`.
 
 `--ref <track>` uses an existing track. Stable Audio and ACE-Step receive its audio.
 YuE2 makes an instrumental cover from a melody that SheetSage2 transcribes on the server.
-Lyria and ElevenLabs receive a text description. cav records cover sources with each take,
-and `cav credits` lists them. Takes are instrumental unless `--lyrics song.txt` supplies
+Lyria and ElevenLabs receive a text description. cav records cover sources and links to
+the SheetSage2 and MERT-v2-FullSong terms in the manifest, and `cav credits --all` lists
+them. Takes are instrumental unless `--lyrics song.txt` supplies
 sections such as `[Verse]` and `[Chorus]`. YuE2 and ACE-Step can sing them; other
 services refuse the option. YuE2 uses lyrics to set song length and can sing them to
 the `--ref` melody.
